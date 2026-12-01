@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly cleanup for /mnt/raid0/users/thohuang/claude-work (dry run unless --apply).
+"""Manual cleanup for /mnt/raid0/users/thohuang/claude-work (dry run unless --apply; not scheduled).
 
 1. sessions/*: delete dirs whose newest file is older than --days (default 14), unless they contain KEEP.
    harness/ and builds/ are never touched.

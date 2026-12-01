@@ -47,7 +47,7 @@ def main():
         f'Reusable harnesses go in {ROOT}/harness/<name>/, out-of-tree builds in {ROOT}/builds/<name>/. '
         f'Do not create new top-level dirs under /mnt/raid0/users/thohuang, in ~/, or in /tmp. '
         f'Repos under ~/project are edited in place only for the task at hand. '
-        f'Drop an empty KEEP file in the scratch dir if its contents must survive the 14-day cleanup.'
+        f'Drop an empty KEEP file in the scratch dir if its contents are worth keeping when old sessions are pruned.'
     )
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': ctx}}))
 

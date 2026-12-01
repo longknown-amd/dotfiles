@@ -29,5 +29,5 @@ All non-repo work on this server lives under **`/mnt/raid0/users/thohuang/claude
 
 - Never create new top-level dirs under `/mnt/raid0/users/thohuang`, in `~/`, or in `/tmp`. Repos under `~/project/` are edited in place only for the task at hand; don't park experiment output in them.
 - Name docker containers `claude-<slug>` and start them with `--label owner=claude`, so cleanup can find them.
-- Sessions older than 14 days are deleted by a weekly cleanup (`~/.claude/scripts/claude-work-cleanup.py`) unless their dir contains a `KEEP` file; `harness/` and `builds/` are never auto-deleted.
+- The user prunes old sessions manually, using `~/.claude/scripts/claude-work-cleanup.py`, which does a dry run unless given `--apply`. Nothing runs on a schedule. A `KEEP` file in a session dir marks it as worth keeping. The script never touches `harness/` or `builds/`.
 - A PreToolUse guard asks (or, in bypass mode, denies) Write/Edit outside `~/project`, `claude-work`, `~/docs`, `~/.claude`, `~/.config`. Only the user adds exceptions, in `~/.claude/workspace-allow.txt`.
