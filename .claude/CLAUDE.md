@@ -15,3 +15,19 @@ All GPU engineering notes live in a self-hosted git repo on **`thohuang-pc`**, a
 - The local clone is `~/docs`. The old Linux copy (`hjbog-srdc-38:~/docs.git`, http://hjbog-srdc-38:8000/) is **legacy**: it was copied over at commit `9e8cbc1` and is now independent and stale. Don't push or link to it.
 
 When creating new docs, add to `~/docs/docs/<topic>/` with a doc-type line, list the page in `~/docs/tools/sections.yml`, check it with `tools/doc_guard.py`, then commit + push to `origin`. Rules: `~/docs/AGENTS.md` and http://thohuang-pc:8000/about/how-to-write.html. The `gen-doc` skill encapsulates the full workflow including staged-then-ask-before-push and post-push verification.
+
+## Workspace for experiments and scratch files
+
+All non-repo work on this server lives under **`/mnt/raid0/users/thohuang/claude-work/`**:
+
+| Path | What goes there |
+|---|---|
+| `sessions/<date>-<id8>[-title]/` | This session's scratch: repro runs, logs, probe scripts, downloads, temp files. A SessionStart hook creates it and exports it as `$CLAUDE_SCRATCH`; subagents should be given this path explicitly. |
+| `harness/<name>/` | Repro rigs and tools reused across sessions (scripts + a short README). |
+| `builds/<name>/` | Out-of-tree builds, overlays, extracted packages. |
+| `INDEX.md` | One line per session (written by the hook); add a note when you create something worth keeping. |
+
+- Never create new top-level dirs under `/mnt/raid0/users/thohuang`, in `~/`, or in `/tmp`. Repos under `~/project/` are edited in place only for the task at hand; don't park experiment output in them.
+- Name docker containers `claude-<slug>` and start them with `--label owner=claude`, so cleanup can find them.
+- Sessions older than 14 days are deleted by a weekly cleanup (`~/.claude/scripts/claude-work-cleanup.py`) unless their dir contains a `KEEP` file; `harness/` and `builds/` are never auto-deleted.
+- A PreToolUse guard asks (or, in bypass mode, denies) Write/Edit outside `~/project`, `claude-work`, `~/docs`, `~/.claude`, `~/.config`. Only the user adds exceptions, in `~/.claude/workspace-allow.txt`.
