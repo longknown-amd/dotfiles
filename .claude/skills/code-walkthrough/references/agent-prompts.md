@@ -63,8 +63,8 @@ Include the call map with a `node` on every block and a `nodes` entry for every 
 plus 2–3 quiz questions (`block` numbers are 1-based).
 Validate with:
   python3 -m json.tool <spec>
-  python3 ~/.claude/skills/code-walkthrough/scripts/build_pages.py --repo <path> --commit <sha> --out /tmp/<slug>-trial --parent x <spec>
-Fix any ERR lines, then delete /tmp/<slug>-trial.
+  python3 ~/.claude/skills/code-walkthrough/scripts/build_pages.py --repo <path> --commit <sha> --out "${CLAUDE_SCRATCH:-$(mktemp -d)}/<slug>-trial" --parent x <spec>
+Fix any ERR lines, then delete that trial dir.
 
 Final reply, under 150 words: the path, the block count, and any doubts. Don't paste the spec.
 ```

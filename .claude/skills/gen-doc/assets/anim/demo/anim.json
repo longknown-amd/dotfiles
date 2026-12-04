@@ -1,0 +1,8 @@
+{
+  "title": "Demo: copying a source matrix into grouped destination slots",
+  "sub": "Press play, or click a chapter. The slider scrubs, the arrow keys step, the space bar pauses. Chips light up when the current step uses that parameter.",
+  "svg_title": "Animated diagram of source columns being copied into a destination buffer",
+  "viewbox": "0 0 900 440",
+  "persp": ["Source", "Producer", "Consumer"],
+  "chips": [["cols", "src_cols = 4"], ["rows", "src_rows = 8"], ["groups", "dst_groups = 2"], ["depth", "queue_depth = 3"]]
+}

@@ -61,6 +61,7 @@ The rules and their sources are in `STYLE.md` in this skill's directory; read it
    | How-to | `templates/howto.md` |
    | Reference | `templates/reference.md` |
    | Explanation | `templates/explanation.md` |
+   | Explanation of a GPU kernel or benchmark design (HTML) | `templates/kernel-explainer-body.html` |
    | Postmortem | `templates/postmortem.md` |
 
    If the material needs two types, write two pages and link them.
@@ -95,6 +96,12 @@ The rules and their sources are in `STYLE.md` in this skill's directory; read it
   format in `STYLE.md` section 3a. That means an actors table, a numbered overview diagram, then one step per section
   with a claim heading, a short `A → B → C` chain and a "Full call tree: step N" toggle, with evidence last.
   `examples/call-tree-walkthrough.md` is the approved example.
+- **Explaining code line by line** (how sizes and parameters turn into behaviour): use annotated code blocks
+  (`STYLE.md` 3b) rendered by `scripts/codewalk.py`, with notes beside the code. Never type code into the page.
+- **Data moving through memory layouts, rings, queues or caches**: add an animated tour (`STYLE.md` 3c) built with
+  `assets/anim/` (see its `README.md`), placed before the static sections it summarises.
+- **Why a GPU kernel or benchmark is designed this way**: start from `templates/kernel-explainer-body.html` and
+  follow `STYLE.md` 3d (target exists, template params from the declaration, spec quotes, ISA-checked claims).
 - Check every number, path and command against its source. Keep each number identical everywhere it appears,
   including any HTML version.
 - No emojis unless the user asks for them.
@@ -113,6 +120,21 @@ The rules and their sources are in `STYLE.md` in this skill's directory; read it
    appendix `<details id>` blocks.
 
 `examples/report-top.html` shows the approved format. The full worked example is in `examples/deep-debug-eval/`.
+
+**Keep the generator.** If the page is produced by a script (figure generators, `codewalk.py` specs, animation scenes,
+a body template), commit those sources to `~/docs/sources/<section>/<page>/` together with the page. Add a short `README.md`
+there with the regenerate command and the pinned revisions. Never leave them only in session scratch: once scratch is
+pruned, the page can only be hand-edited. `sources/` sits outside `docs/`, so the build and the guard ignore it.
+
+**Big explainers (several figures, an animation, a long walkthrough): fan out.** First write the shared pieces
+yourself: the outline, the engine or helper API, one reference scene or figure, and a fact sheet of every value
+verified against source. Then:
+- Give each Sonnet agent (`effort: medium`, or `high` for the hardest scene) a disjoint set of files and its own test
+  output, so the agents can't break each other's builds. Point them at the fact sheet and the reference scene. Ask for
+  light and dark screenshots and a short report.
+- Give a Haiku agent the fact sheet to re-derive from the source independently, read-only. Ask it to report only
+  discrepancies.
+- Keep integration, the visual review of every chapter, and publishing in the main thread.
 
 ## 4. Save to the central docs path
 
@@ -174,10 +196,10 @@ Run every check here; each one catches something the others miss.
 4. **Look at it (HTML pages):**
 
    ```sh
-   ~/.claude/skills/gen-doc/scripts/shot.sh <file.html> /tmp/<name>
+   ~/.claude/skills/gen-doc/scripts/shot.sh <file.html> "${CLAUDE_SCRATCH:-/tmp}/<name>"          # add --tall for long pages
    ```
 
-   Then Read `/tmp/<name>-first.png`, `-full.png` and `-dark.png`. Check for wrapping cells, overlapping chart labels,
+   Then Read `<name>-first.png`, `-full.png` (or the `-part-N.png` crops with `--tall`) and `-dark.png`. Check for wrapping cells, overlapping chart labels,
    unreadable contrast, and an answer that isn't visible in the first screen.
 5. **Fresh-eyes test (reports, evaluations, design docs and postmortems only).** Run
    `check_doc.py --first-screen <file>`. Give that output, and only that output, to a subagent (`model: haiku` for one-page docs, `model: sonnet` at low
@@ -188,12 +210,13 @@ Run every check here; each one catches something the others miss.
 
    If any answer is wrong or vague, rewrite the top of the doc and repeat.
 6. **Fact check.** Re-verify every number, path, command and cross-reference ("section N", "Appendix X") against its
-   source, especially after reordering sections.
+   source, especially after reordering sections. For pages with many derived values (kernel explainers, animations),
+   have a Haiku agent re-derive the fact sheet from source independently, and fix what it finds.
 
 ## 8. Local build check
 
 ```sh
-cd ~/docs && python3 tools/build_site.py --docs docs --sections tools/sections.yml --redirects tools/redirects.txt --out /tmp/docs-site-check
+cd ~/docs && python3 tools/build_site.py --docs docs --sections tools/sections.yml --redirects tools/redirects.txt --out "${CLAUDE_SCRATCH:-/tmp}/docs-site-check"
 ```
 
 A non-zero exit means a missing page in `sections.yml`, a broken redirect target or a render failure. Fix it before
@@ -204,7 +227,8 @@ staging.
 Stage the new or changed files but **don't commit or push automatically**:
 
 ```sh
-git -C ~/docs add docs/<section>/<filename>.md tools/sections.yml    # plus tools/redirects.txt if you moved a page
+git -C ~/docs add docs/<section>/<filename>.md tools/sections.yml    # plus tools/redirects.txt if you moved a page,
+                                                                     # and sources/<section>/<page>/ for generated pages
 git -C ~/docs status --short
 ```
 

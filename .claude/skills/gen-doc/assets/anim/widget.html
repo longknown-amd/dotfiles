@@ -1,0 +1,30 @@
+<figure class="mv" id="mv" tabindex="0" aria-label="{{SVG_TITLE}}">
+<p class="chart-title">{{TITLE}}</p>
+<p class="chart-sub">{{SUB}}</p>
+<div class="mv-chap" role="tablist" aria-label="Chapters"></div>
+<div class="mv-persp" aria-hidden="true"><span>Point of view:</span> {{PERSP}}</div>
+<svg id="mvSvg" viewBox="{{VIEWBOX}}" role="img" aria-labelledby="mvT"><title id="mvT">{{SVG_TITLE}}</title>
+<defs>
+<marker id="mv-ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mv-fo"/></marker>
+<marker id="mv-ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mv-fb"/></marker>
+<marker id="mv-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mv-fg"/></marker>
+</defs>
+<g id="mvG"></g></svg>
+<div class="mv-ctl">
+<button type="button" class="mv-b" data-a="prev" title="Previous step (left arrow)" aria-label="Previous step">&#9198;</button>
+<button type="button" class="mv-b mv-play" data-a="play" title="Play or pause (space)" aria-label="Play">&#9654;</button>
+<button type="button" class="mv-b" data-a="next" title="Next step (right arrow)" aria-label="Next step">&#9197;</button>
+<input type="range" class="mv-scrub" min="0" max="1000" step="1" value="0" aria-label="Animation time">
+<select class="mv-speed" aria-label="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+<span class="mv-clock"></span>
+</div>
+<div class="mv-info">
+<div class="mv-say" aria-live="polite"></div>
+<pre class="mv-code"></pre>
+</div>
+<div class="mv-chips"></div>
+<noscript><p>This animation needs JavaScript.</p></noscript>
+</figure>
+<script>
+/*MVJS*/
+</script>

@@ -1,0 +1,52 @@
+.mv{outline:none}
+.mv:focus-visible{box-shadow:0 0 0 2px var(--series-1)}
+.mv-chap{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 6px}
+.mv-chap button{font:inherit;font-size:13px;padding:3px 10px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-secondary);cursor:pointer}
+.mv-chap button.on{background:var(--series-1);border-color:var(--series-1);color:#fff}
+.mv-persp{font-size:12px;color:var(--text-muted);margin:0 0 4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mv-persp b{font-weight:500;padding:1px 8px;border-radius:10px;border:1px dashed var(--border)}
+.mv-persp b.on{border:1px solid var(--series-4);color:var(--text-primary);background:var(--wash);font-weight:600}
+.mv-ctl{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+.mv-b{font:inherit;font-size:15px;line-height:1;width:34px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);cursor:pointer}
+.mv-b.mv-play{width:44px;background:var(--series-1);border-color:var(--series-1);color:#fff}
+.mv-scrub{flex:1;min-width:80px;accent-color:var(--series-1)}
+.mv-speed{font:inherit;font-size:13px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);padding:3px}
+.mv-clock{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums;min-width:11em;text-align:right}
+.mv-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:start}
+@media (max-width:760px){.mv-info{grid-template-columns:1fr}}
+.mv-say{font-size:14.5px;line-height:1.5;color:var(--text-primary);background:var(--surface-2);border-left:4px solid var(--series-4);border-radius:0 8px 8px 0;padding:8px 12px;min-height:7.5em}
+.mv-say code{font-size:13px}
+.mv-code{margin:0;font-size:12px;line-height:1.5;background:var(--surface-2);border-radius:8px;padding:8px 10px;overflow-x:auto;min-height:7.5em;white-space:pre}
+.mv-code .ln{display:block;color:var(--text-secondary);border-left:3px solid transparent;padding-left:6px}
+.mv-code .ln.hl{background:var(--hl);color:var(--text-primary);border-left-color:var(--series-2)}
+.mv-code .v{color:var(--series-2);font-weight:600}
+.mv-code .cm{color:var(--text-muted)}
+.mv-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mv-chips span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;padding:2px 7px;border-radius:6px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface-1);transition:all .25s}
+.mv-chips span.on{color:var(--text-primary);background:var(--hl);border-color:var(--series-2)}
+#mvSvg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#mvSvg text.t{fill:var(--text-primary)}
+#mvSvg text.m{fill:var(--text-secondary)}
+#mvSvg text.mu{fill:var(--text-muted)}
+#mvSvg text.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#mvSvg text.to{fill:var(--series-2)}
+#mvSvg text.tb{fill:var(--series-1)}
+#mvSvg text.tw{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:2.4px;stroke-linejoin:round}
+#mvSvg .box{fill:var(--surface-2);stroke:var(--axis);stroke-width:1}
+#mvSvg .box2{fill:var(--surface-1);stroke:var(--axis);stroke-width:1;stroke-dasharray:4 3}
+#mvSvg .cell{fill:var(--surface-2);stroke:var(--grid);stroke-width:.8}
+#mvSvg .hl{fill:var(--hl);stroke:var(--series-2);stroke-width:1.2}
+#mvSvg .focus{fill:none;stroke:var(--series-2);stroke-width:2.5}
+#mvSvg .ln{stroke:var(--axis);stroke-width:1.2;fill:none}
+#mvSvg .lnd{stroke:var(--axis);stroke-width:1.2;stroke-dasharray:4 3;fill:none}
+#mvSvg .req{stroke:var(--series-2);stroke-width:2.2;fill:none}
+#mvSvg .dat{stroke:var(--series-1);stroke-width:2.2;fill:none}
+#mvSvg .mv-fo,#mvSvg .fo{fill:var(--series-2)}
+#mvSvg .mv-fb,#mvSvg .fb{fill:var(--series-1)}
+#mvSvg .mv-fg{fill:var(--axis)}
+#mvSvg .c0,#mvSvg .w0{fill:var(--series-1)} #mvSvg .c1,#mvSvg .w1{fill:var(--series-2)} #mvSvg .c2,#mvSvg .w2{fill:var(--series-3)} #mvSvg .c3,#mvSvg .w3{fill:var(--series-4)}
+#mvSvg .sc0,#mvSvg .sw0{stroke:var(--series-1)} #mvSvg .sc1,#mvSvg .sw1{stroke:var(--series-2)} #mvSvg .sc2,#mvSvg .sw2{stroke:var(--series-3)} #mvSvg .sc3,#mvSvg .sw3{stroke:var(--series-4)}
+#mvSvg .wash{fill:var(--wash)}
+#mvSvg .pulse{animation:mvp 1s ease-in-out infinite}
+@keyframes mvp{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#mvSvg .pulse{animation:none}}

@@ -89,6 +89,42 @@ caller(args that matter)                                 repo/path/file.cpp:245
 - Cross-link steps with `→ step N`. Mark where execution stops with `◀`, and list code that never runs as "(not reached)".
 - Check every line number against the exact revision. A tree with a wrong line misleads more than prose does.
 
+## 3b. Annotated code blocks
+
+Use these when a doc explains how code turns parameters into behaviour, line by line ("how the sizes fit the bench design"). Render them with `scripts/codewalk.py`, which takes `(file, line ranges, notes)` at a pinned commit and pulls every line from git.
+
+- **Code stays verbatim.** Never paraphrase, retype or "abridge" code inside a walkthrough block. Use line ranges with a gap row instead. Abridged snippets belong only in a short `<pre>` that is labelled "(abridged)".
+- **Show code as a code block,** not one table row per line. Readers find per-line tables hard to follow.
+- **Put each note beside the line it explains.** On wide screens the note sits in a column to the right, spanning its lines. On narrow screens it sits under its line. Don't collect notes in a list below the block.
+- **Fill in the values inside the note:** `tile_n = 128 / 4 = 32`, not "tile_n is derived from the width". Use the running example's numbers.
+- **Open with a summary table:** parameter → value in the running example → source line → what it controls. Each row links to its step.
+- **Every note anchors to a shown, non-blank line.** The script refuses anything else. Re-run it after any change to the revision, because line numbers drift.
+- **Use `<span>`, not `<b>`, for gutter markers.** `check_doc.py` counts `<b>` toward bold density.
+
+## 3c. Animated mechanism tours
+
+Use an animation when the hard part is motion through layouts: data moving from one memory layout to another, a ring of slots being refilled, requests merging. Static figures can't show order and overlap well. The kit is in `assets/anim/`; its `README.md` covers the scene API, the build and the test hook.
+
+- **One running example, with real values everywhere.** Every label, counter and code annotation uses the case's actual numbers. Light the matching parameter chip at each step.
+- **Go bottom-up through the points of view,** one chapter each: memory layout → one instruction → one wave or thread → one block or workgroup → one cluster → the whole launch. Show which point of view is active.
+- **Each step pairs three things:** a 1–3 sentence narration, the source lines behind it with values filled in, and the motion. Keep the narration for beginners: short sentences, every parameter named with its value.
+- **Scenes are pure functions of time,** `draw(t)`. Scrubbing, stepping and screenshots are then exact. Simulate timelines (issue, land, wait) deterministically from fixed inputs, and say when the timing is schematic.
+- **Make the motion carry the meaning:** tiles fly from a source cell to a destination cell, slots fill and reset, counters tick. Ease every meaningful move over at least 0.4 s. Slow the first occurrence of a mechanism down, then fast-forward the repeats with a visible "3x" tag.
+- **Keep it legible:** text at least 9.5 viewBox units, key labels 11–13. No overlap at any frame. Under about 1,500 SVG elements per frame. A dark halo on white text over series fills. Check light and dark mode at every step start and mid-motion.
+- **Place it before the static sections it summarises,** with a heading that states what the reader will watch. Link it from the opening block.
+- **How to build one:** write the engine config, one reference scene and a verified fact sheet yourself. Then hand the other scenes to agents (see SKILL.md, "Big explainers").
+
+## 3d. Kernel and benchmark design explainers
+
+An explanation of why a GPU kernel or microbenchmark is built the way it is. `templates/kernel-explainer-body.html` gives the section order.
+
+- **Confirm the target exists first.** Check that the named test case or kernel is still registered at the revision you cite. If it was renamed or dropped, say so in a callout that names the commit, and follow the nearest surviving sibling.
+- **List template parameters from the declaration,** not from the test name. Name tokens can fold several parameters into one.
+- **Back each "why" with a spec sentence:** quote it, and cite the document, its date and the section (`SPG §4.10.2`). Convert spec PDFs to text once per session and grep the text. A design reason without a source is marked "(inferred)".
+- **Check claims about generated code in the compiled ISA** for the target. Don't infer what the compiler emits from the source or the spec.
+- **Use one running example end to end,** with every derived value computed once in a fact sheet and reused verbatim.
+- **Give units with every launch shape.** Threads per block, blocks per grid, blocks per cluster. For hardware-provided IDs, give a builtin → register → value table.
+
 ## 4. Data: tables and charts
 
 - Use a table to look up exact values and a chart to show shape or trend (Few).
@@ -99,6 +135,12 @@ caller(args that matter)                                 repo/path/file.cpp:245
 - Define every term and mark in a note under the table.
 - Give each chart an action title that states the takeaway, plus a sub-line on how to read it.
 - Draw inline SVGs at their rendered width (viewBox about 860 wide in the reader column) so 12-13 px labels stay that size; label values on the marks and keep labels from overlapping (check the screenshot).
+- Prevent label collisions by construction:
+  - Stagger the labels of adjacent narrow items onto two rows.
+  - Put a point's label above or below depending on which series is higher there.
+  - Never draw zoom or leader lines across other shapes.
+  - Fill and stroke only with the theme CSS variables, so dark mode follows automatically.
+  - Generate figures from a script, not by hand (see SKILL.md, "Keep the generator").
 - Maximize data per ink: no 3D, no heavy borders. Use small multiples with shared axes for comparisons.
 - Meet contrast of 4.5:1 for text and 3:1 for chart marks in both themes. Never convey meaning by color alone.
 - Keep every number identical across the answer block, body, tables and appendices. Re-check after each edit.
@@ -181,6 +223,9 @@ Readers need neutral text and color that means something. The site applies color
 - [ ] Tables have 7 columns or fewer, aligned numbers and a note defining marks
 - [ ] Every number, path and command verified against its source and identical everywhere
 - [ ] Cross-references ("section N", "Appendix X") resolve; acronyms defined
+- [ ] Annotated code blocks (3b) are rendered by `codewalk.py` at a pinned commit, with notes beside their lines
+- [ ] Animations (3c) are checked at every step start in light and dark mode, with no `draw error` in `--dump-dom`
+- [ ] Kernel explainers (3d): target exists at the cited revision, template params listed from the declaration, ISA claims checked in compiled output
 - [ ] Code-path walkthroughs follow section 3a: actors table, numbered overview, then per step a claim heading, a short chain and a "Full call tree" toggle; evidence last
 - [ ] Cut pass done; `scripts/check_doc.py` run; HTML screenshot checked
 

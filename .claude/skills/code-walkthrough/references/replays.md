@@ -49,7 +49,8 @@ Before committing to a trace:
 - Every value shown as a *result* must come from running real code on real input.
 - Hypothetical inputs, such as an LLM reply that wasn't captured, are allowed only when the caption says **what-if**, and the result shown is still real code output for that input.
 - Put a `note` on every replay saying where the input came from, what was run, and any difference from production. Report a difference, never smooth it over (e.g. "today's code finds 5 cascades, but the capture says 0").
-- Commit the data-prep script beside the specs (`examples/<feature>/prep_replays.py`) so the replay can be regenerated when the code changes.
+- Commit the data-prep script beside the specs (`~/docs/sources/<topic>/<slug>/prep_replays.py`) so the replay can be regenerated when the code changes.
+- A schematic mechanism animation (feature mode step 4a) is not a replay. Caption it "schematic", and keep it out of the replay player.
 
 ## Data format (`window.REPLAYS = [...]` in `<slug>/replays.js`)
 

@@ -105,7 +105,7 @@ class HP(HTMLParser):
         elif tag in ("td", "th"):
             self.open_buf("cell")
         elif tag in ("strong", "b"):
-            if not self.inside("table", "summary") and not any(
+            if not self.inside("table", "summary", "pre", "code") and not self.in_class("verbatim") and not any(
                     re.fullmatch(r"h[1-6]", t) for t, _ in self.stack):
                 self.d.bold += 1
         elif tag == "figure":
@@ -190,8 +190,8 @@ class HP(HTMLParser):
             return
         for b in self.bufs:
             b["parts"].append(data)
-        if self.inside("pre", "code"):
-            return
+        if self.inside("pre", "code") or self.in_class("verbatim"):
+            return   # quoted source: not the author's prose (codewalk.py marks its code cells .verbatim)
         self.d.text.append(data)
         if not self.inside("table", "summary") and not any(
                 re.fullmatch(r"h[1-6]", t) for t, _ in self.stack):

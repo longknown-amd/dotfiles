@@ -44,6 +44,9 @@ explanations. They never paste code.
   - Then 2–5 bullets on *how*, citing real file line numbers as `<strong>L123</strong>` or `<strong>L120-L130</strong>`. These become hover-highlights, but only when they fall inside the block's range.
   - Add *Why:* or *Gotcha:* only when the point isn't obvious.
   - Explain intent; don't paraphrase lines.
+  - **Parameter-driven code** (sizes, strides, counts, masks): fill in the running example's values in the bullet,
+    e.g. `<strong>L624</strong> <code>tile_n = 128 / 4 = 32</code>`, not "computes tile_n from the width". When a
+    page has several such blocks, open its `summary` with a short table: parameter, value, line, what it controls.
 - **`highlight`:** 0–4 key lines, all inside the block's range.
 - **Allowed HTML:** p, ul, ol, li, code, strong, em, br, a. Escape `<`, `>` and `&` in prose.
 - **Check before writing:** re-read every range with line numbers (`sed -n 'A,Bp' file`) and confirm that start and end land on whole statements.

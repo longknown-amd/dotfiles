@@ -1,0 +1,63 @@
+<!-- Kernel / benchmark design explainer: body fragment for build_html.py (--doc-type explanation).
+     Rules: STYLE.md 3b (annotated code), 3c (animation), 3d (kernel explainers). Delete sections that would be empty.
+     Keep the generator (figures, codewalk spec, animation scenes, this body) in ~/docs/sources/<section>/<page>/. -->
+<h1>CLAIM: what the kernel measures and the one design idea that makes it work</h1>
+<p class="meta"><span>AUDIENCE</span><span>Current, YYYY-MM-DD</span><span><code>Kernel&lt;ALL, TEMPLATE, ARGS&gt;</code> in <code>path/file.cpp</code> @ REPO <code>SHA</code>; ISA compiled for TARGET; spec: DOC NAME (ABBR), DATE</span></p>
+
+<div class="answer" id="in-short">
+<p class="rec"><strong>In short:</strong> WHAT it does, WHY it exists (what question it answers), WHERE it sits (binary, suite, targets).</p>
+<ol>
+<li>KEY FACT with the running example's numbers (threads, waves, in-flight depth, bytes per op).</li>
+<li>KEY FACT: how work is split across waves / blocks / clusters.</li>
+<li>KEY FACT: the memory layout and why it meets the spec's fast-path rule.</li>
+<li>KEY FACT: what the timed loop is and what the reported metric counts.</li>
+</ol>
+<p class="ask">An <a href="#movie">animated tour</a> follows one unit of work through memory, and a <a href="#walkthrough">source walkthrough</a> shows where every size comes from.</p>
+</div>
+
+<!-- If the case the user named was renamed or dropped at this revision: -->
+<div class="callout warn"><p><strong>The case NAME is gone from REPO main.</strong> Commit <code>SHA</code> (#PR, DATE) WHAT CHANGED. This page follows the nearest surviving sibling, <code>NAME</code>.</p></div>
+
+<h2 id="hw-path">CLAIM: the hardware path one operation takes</h2>
+<!-- One figure: request path vs data path, numbered steps. Quote the spec sentence that the design hinges on. -->
+
+<h2 id="sweep">CLAIM: the test name decodes into N axes</h2>
+<!-- Name-token decoder figure, then a table of ALL template parameters, listed from the declaration (file:line),
+     with the running example's value and the name token that sets it. Then the swept axes and their values. -->
+
+<h2 id="movie">Watch one TILE travel from SOURCE into DESTINATION</h2>
+<p>One paragraph: what the chapters show, that labels use this case's values, that the code panel shows the source behind each step.</p>
+<!-- {{MOVIE}}: fragment from assets/anim/build.py. Chapters bottom-up: memory layout, one instruction,
+     one wave, one block, one cluster, whole launch. -->
+
+<h2 id="layout">CLAIM: the memory layout of one operation</h2>
+<!-- Source layout vs destination layout figure, with the descriptor / address fields for one op. -->
+
+<h2 id="launch">CLAIM: the launch shape (grid x cluster x block)</h2>
+<!-- Table: shape, value, UNIT (threads per block / blocks per grid / blocks per cluster), where it is set.
+     Then a builtin -> hardware register -> value table for the example block. -->
+
+<h2 id="loop">CLAIM: what the timed loop keeps in flight</h2>
+<!-- Timeline figure: prime, wait, sync, reissue. Cite in-order completion / counter rules from the spec. -->
+
+<h2 id="walkthrough">The source, line by line, with this case's values</h2>
+<!-- Summary table (parameter -> value -> file:line -> what it controls), then codewalk.py output:
+     verbatim blocks at the pinned SHA, notes beside their lines, values filled in. -->
+
+<h2 id="isa">CLAIM: what the compiled ISA shows</h2>
+<!-- Short excerpt from the compiled target, with the compiler and flags named. Only claims checked in this ISA. -->
+
+<h2 id="spec-map">Each design choice maps to a rule in the spec</h2>
+<!-- Table: choice -> spec rule (quoted, with section) -> what breaks without it. Unsourced reasons say "(inferred)". -->
+
+<h2 id="host">CLAIM: how the host sizes, launches and scores the run</h2>
+<!-- Grid defaults with their dependence on the device (e.g. "4 x CU count"), work per launch, timing method,
+     the metric formula (file:line), expected-value / efficiency rules. -->
+
+<h2 id="verify">CLAIM: what validation checks, and what it does not</h2>
+
+<h2 id="surprises">What surprises people</h2>
+<ul><li>GOTCHA with the reason and where it is in the code.</li></ul>
+
+<h2 id="related">Related pages and sources</h2>
+<!-- Sibling explainers, spec documents with dates, the source files at the pinned SHA. -->

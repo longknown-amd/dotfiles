@@ -32,6 +32,12 @@ opening, headings that say what happens, one running example, two disclosure lay
    diffs only as hunk ids from `difflib_git.py`. The builders read both from git or the repo.
 2. **Verify before you write.** Spot-check every agent's key `file:line` claims and its top findings with grep or
    sed. Anything unverified goes in a "Not verified" list, not in the prose.
+   - **Confirm the target exists** at the pinned commit (the named function, test case, flag or file). If it was renamed
+     or dropped, say so on the page with the commit that changed it, and cover the nearest surviving equivalent.
+   - **List parameters from the declaration** (template parameters, config fields, CLI flags), not from names that encode them.
+   - **Claims about generated code** (what the compiler emits, what a macro expands to) are checked in the compiled
+     output for the target, not inferred from the source.
+   - **"Why" claims from a spec or design doc** quote the sentence and cite the document, its date and the section.
 3. **Replays use real input and real code output only** (`references/replays.md`).
    - **If a replay needs a real job run, hardware, a simulator, credentials, remote hosts, prod data, or repro steps
      you don't have, STOP and ask the user**, with specific questions and a fallback.
@@ -49,6 +55,8 @@ Set `model` and `effort` on every Agent call exactly as below; this skill is the
 | Feature readers | Explore | `sonnet` | `medium` |
 | Feature spec writers, review theme writers | general-purpose | `sonnet` | `medium` |
 | Mechanical work: JSON edits, map↔entry linking, relabels | general-purpose | `haiku` | `low` |
+| Independent fact-check: re-derive every number and `file:line` in the evals / fact sheet from source, read-only, report discrepancies only | general-purpose | `haiku` | `medium` |
+| Mechanism animation scenes (see feature mode step 4a), one agent per disjoint set of scene files | general-purpose | `sonnet` | `medium` |
 | Scope, hunk grouping, synthesis, spot-checks, findings verification, evals, overview prose, replays | main thread | inherited | inherited |
 
 - **Escalate only a failing slice:** if a report contradicts your spot-checks, or leaves core logic UNVERIFIED,
@@ -71,7 +79,10 @@ Templates for every agent role are in `references/agent-prompts.md`.
 
 0. **Scope:**
    - Pin the repo, the commit (`git rev-parse --short HEAD`), the topic folder and a `<slug>`.
-   - Scratch dir: `/tmp/<slug>-build/` with `specs/`, `gen_overview.py`, `prep_replays.py` and `evals.json`.
+   - Build dir: `~/docs/sources/<topic>/<slug>/` with `specs/`, `gen_overview.py`, `prep_replays.py`, `evals.json`
+     and a `README.md` holding the build commands and the pinned commit. It is committed with the pages, so they can
+     be rebuilt when the code moves. Use the session scratch dir (`$CLAUDE_SCRATCH`, else a temp dir) only for
+     throwaway trial builds and screenshots.
 1. **Read:** launch 3 readers in one message, with non-overlapping slices, one of them covering the
    **surrounding system**. Meanwhile, look for real replay inputs (fixtures, captured samples, local logs).
 2. **Synthesize and verify:**
@@ -85,6 +96,19 @@ Templates for every agent role are in `references/agent-prompts.md`.
 4. **Replays:** `prep_replays.py` runs the real functions on the real inputs and writes `<slug>/replays.js`.
    - When internals are too slow to trace (e.g. a debug build under gdb), use **A/B runs that differ in one
      parameter**, and replay their own logs and counters.
+
+   4a. **Mechanism animation (optional).** Add one when the hard part is motion through layouts, such as data moving
+   between memory layouts, a ring of slots refilling, or requests merging. Build it with the gen-doc kit
+   (`~/.claude/skills/gen-doc/assets/anim/`, rules in gen-doc `STYLE.md` 3c):
+   - one running example with real values
+   - chapters bottom-up through the points of view
+   - narration, source lines with filled-in values, and parameter chips at every step
+
+   It is **schematic, not a replay**. Say so in its caption, and never present its timings as measured. Write the
+   fact sheet and one reference scene yourself, then fan the other scenes out to agents.
+   - **Where it goes:** put the kit's `fragment.html` in the `html` of the deep dive it explains. If the overview
+     builder strips `<script>`, build the fragment as a standalone page (`<slug>/<name>.html`, with gen-doc's
+     `build_html.py`) and link to it from that deep dive.
 5. **Overview:** generate `overview.json` with `gen_overview.py`, following `references/overview-spec.md`.
    - Scenario steps cite verified spec blocks by (page, block#).
    - Deep dives use `code-ref`, `mermaid-host`, `replay-host` and a `walk` button.
@@ -136,12 +160,16 @@ python3 $S/run_evals.py evals.json OUT/<slug>.html OUT/<slug>/*.html   # feature
 
 **Headless tips:**
 - Use a tall window (1500×9000) and crop with PIL; scrolling to an anchor renders blank.
+- Run hand-written chromium calls under **bash**. zsh does not word-split a `$FLAGS` variable, so flags such as
+  `--force-dark-mode` are silently dropped.
+- For animations, freeze a frame with the kit's `?mv=<scene>:<t>` hook. Catch runtime errors with `--dump-dom`
+  plus `grep '>draw error'`.
 - To test clicks, inject `setTimeout(...)` clicks into a temp copy of the page.
 
 ## Publish
 
 Follow the user's docs setup: the `gen-doc` skill's workflow; the docs host, repo and URL are defined in `~/.claude/CLAUDE.md`:
-- Write `docs/<topic>/<slug>.html` plus `<slug>/`.
+- Write `docs/<topic>/<slug>.html` plus `<slug>/`, and commit `sources/<topic>/<slug>/` (the build dir) in the same commit.
 - Add a nav entry with an absolute path: `"<Title> (interactive)": /<topic>/<slug>.html`.
 - Commit with `docs(<topic>): …`. **Push only if the user asked you to publish; otherwise ask first.**
 - Retry the push if it reports "ahead", then check that every page returns 200 with `curl`.
@@ -154,6 +182,8 @@ Follow the user's docs setup: the `gen-doc` skill's workflow; the docs host, rep
 - [ ] Each map box shows its block/change numbers or `see <page> #k`; each card shows its function chip; no
       unexplained "context only" boxes.
 - [ ] `check_render.py` passes on every page, and no builder ERR lines remain.
+- [ ] The target exists at the pinned commit, and the build dir is committed under `~/docs/sources/<topic>/<slug>/`.
+- [ ] An independent read-only fact-check re-derived the numbers and `file:line` claims, and its findings are fixed.
 
 **Feature mode:**
 - [ ] Section 0 places the feature in the system (≤10 nodes, feature highlighted).
