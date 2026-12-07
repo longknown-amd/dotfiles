@@ -66,6 +66,28 @@ explanations. They never paste code.
   - Errors: a block whose node isn't on the map; a `def` file that's missing.
   - Warnings: a node with no role; a `def` line that doesn't mention the name.
 
+## Call tree (optional, recommended)
+
+A `calltree` object on the page spec adds the execution-order view that complements the call map: the map shows
+structure, the tree shows order, argument values and `file:line`. Format source: gen-doc `STYLE.md` section 3a
+(do not restate it here).
+
+```json
+"calltree": {"chain": "A → B → C",
+  "frames": [{"d": 0, "call": "claim_once()", "file": "src/core/x.py", "line": 475, "block": 1,
+              "note": "free = max_concurrent - load()", "see": "other.html#b3", "stop": false}]}
+```
+
+- `chain`: 3-6 names, shown next to the call map. `frames`: 8-20, one per call, in execution order. `d` is the depth (0 = root).
+- `file` is optional and inherits the previous frame's. `line` is `N` or `"N-M"`. `note` carries values and decisions.
+- `block` (1-based, as on the cards) links the frame to its block. `see` is `"page.html#bK"` or `"→ step text"`.
+  `stop: true` draws `◀`; `not_reached: true` marks code that does not run.
+- Cover every block's main call. The full tree sits in a collapsed "Full call tree" toggle.
+- **The builder verifies every frame (ERR fails the build):** the file exists; the line is inside it; the callee
+  name (text before the first `(` in `call`, else the first identifier, or the optional `"name"`) appears on the
+  cited line(s); a frame with `block` lies inside that block's file and range, unless it has `"loose": true`.
+- Never hand-adjust a line without re-running the build.
+
 ## Quiz (2–3 questions per page)
 
 - Ask about behaviour a reader would get wrong without reading the code: a precedence order, a default, a gate's threshold, or what happens in an edge case.

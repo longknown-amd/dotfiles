@@ -93,6 +93,9 @@ Templates for every agent role are in `references/agent-prompts.md`.
    - 8–14 blocks in execution order
    - a call map with a `node` on every block, plus `nodes` roles and defs
    - 2–3 quiz questions
+   - a `calltree` (8–20 frames, execution order, `file:line`, notes with real values). It complements the call map: the
+     map shows structure, the tree shows order. Every frame is builder-verified. Format: gen-doc `STYLE.md` 3a;
+     schema in `references/walkthrough-spec.md`. The overview may carry one whole-path tree.
 4. **Replays:** `prep_replays.py` runs the real functions on the real inputs and writes `<slug>/replays.js`.
    - When internals are too slow to trace (e.g. a debug build under gdb), use **A/B runs that differ in one
      parameter**, and replay their own logs and counters.
@@ -186,6 +189,7 @@ Follow the user's docs setup: the `gen-doc` skill's workflow; the docs host, rep
 - [ ] An independent read-only fact-check re-derived the numbers and `file:line` claims, and its findings are fixed.
 
 **Feature mode:**
+- [ ] Each code page has a call tree (every block's main call appears), the overview has a whole-path tree, and the builders report 0 ERR for them.
 - [ ] Section 0 places the feature in the system (≤10 nodes, feature highlighted).
 - [ ] Replays are real or labelled what-if, differences are noted, and blockers were asked about.
 - [ ] Quiz: 3–5 questions on the overview, 2–3 per code page, each linking to its evidence.
@@ -201,6 +205,7 @@ Follow the user's docs setup: the `gen-doc` skill's workflow; the docs host, rep
 
 | Path | What |
 |---|---|
+| `scripts/calltree.py` | call-tree verifier and renderer shared by both builders |
 | `scripts/build_pages.py`, `walkthrough_template.html` | feature code pages (call map, blocks, focus, mini-map, quiz) |
 | `scripts/difflib_git.py`, `build_review.py`, `review_template.html` | review mode: hunk parser, theme pages, coverage, citation and linking checks |
 | `scripts/build_overview.py`, `overview_template.html` | overview for both modes (step player, replay player, quiz, `code-ref`) |

@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+import calltree
+
 LANG_BY_EXT = {'.py': 'python', '.js': 'javascript', '.ts': 'typescript', '.html': 'xml',
                '.c': 'c', '.h': 'cpp', '.cc': 'cpp', '.cpp': 'cpp', '.hpp': 'cpp', '.cu': 'cpp',
                '.sh': 'bash', '.yaml': 'yaml', '.yml': 'yaml', '.json': 'json', '.cmake': 'cmake'}
@@ -131,6 +133,19 @@ def main():
 
     # ---- diagram hosts referenced in html must exist
     all_html = '\n'.join(out)
+
+    # ---- one whole-path call tree: verified, then rendered into the <div class="calltree-host">
+    ct = spec.get('calltree')
+    if ct:
+        errors.extend(calltree.verify(ct, lambda f: repo.lines(f, 'calltree'), 'overview'))
+        if not errors:
+            host = '<div class="calltree-host"></div>'
+            if host not in all_html:
+                errors.append('calltree given but no <div class="calltree-host"></div> in any section html')
+            all_html = all_html.replace(host, calltree.render(ct, github, a.commit, title='Full call tree (whole session)'))
+    elif '<div class="calltree-host">' in all_html:
+        errors.append('calltree-host div but no calltree in the spec')
+
     for key in re.findall(r'data-diagram="([^"]+)"', all_html):
         if key not in diagrams and key not in ('0', '1'):
             errors.append(f'data-diagram="{key}" has no entry in diagrams')

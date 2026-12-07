@@ -196,9 +196,11 @@ function render() {
     const m = el('div', { class: 'map' }); m.id = 'map';
     main.appendChild(m);
   }
+  if (D.calltree_html) { const c = el('div', {}, D.calltree_html); c.id = 'calltree'; main.appendChild(c); }
 
   toc.appendChild(el('a', { href: `${D.parent}#${D.back_anchor}` }, '← Overview'));
   if (D.map) toc.appendChild(el('a', { href: '#map' }, 'Call map'));
+  if (D.calltree_html) toc.appendChild(el('a', { href: '#calltree' }, 'Call tree'));
   if (Object.keys(NI).length) toc.appendChild(renderMiniMap());
   let idx = 0, prev = null;
   D.sections.forEach((sec, si) => {

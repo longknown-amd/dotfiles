@@ -14,6 +14,7 @@ If a local `examples/` folder exists, its feature examples' `overview.json` file
 | `diagrams` | `{key: "mermaid text"}`. Every `data-diagram="key"` in the HTML needs an entry. |
 | `walk_diagram` | the diagram key the guided walkthrough highlights (usually `main`) |
 | `scenarios` | `{"A": {"label": "A · …", "steps": [{"node", "title", "plain", "file", "start", "end"}]}}`. The code is pulled from the repo, and every `node` must exist in `walk_diagram`. |
+| `calltree` | optional: ONE whole-path tree, `{"chain", "frames"}` as in `walkthrough-spec.md` ("Call tree"). Frames carry `see` links to code pages (`"<slug>/<page>.html#bK"`) and `stop` for stop points; `block` is not used. Place `<div class="calltree-host"></div>` in a section's `html`; the builder renders the chain and a "Full call tree" toggle there. |
 | `sections` | ordered list (see below) |
 | `quiz` | `[{"q", "options", "answer", "why", "link", "linkText"}]` |
 | `replay_tabs` | `[{"id": "r123", "label": "A · Job 123: …"}]` for the tabbed replay section |
@@ -69,3 +70,4 @@ The builder fails on any of these:
 - a range over 60 lines
 - a step `node` that isn't in the walk diagram
 - a `data-diagram` with no entry in `diagrams`
+- a `calltree` frame whose callee name is not on its cited line, or a `calltree` without a `calltree-host` div

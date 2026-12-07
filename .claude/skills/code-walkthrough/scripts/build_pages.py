@@ -14,6 +14,8 @@ import re
 import sys
 from pathlib import Path
 
+import calltree
+
 LANG_BY_EXT = {'.py': 'python', '.js': 'javascript', '.ts': 'typescript', '.html': 'xml',
                '.c': 'c', '.h': 'cpp', '.cc': 'cpp', '.cpp': 'cpp', '.hpp': 'cpp',
                '.sh': 'bash', '.yaml': 'yaml', '.yml': 'yaml', '.json': 'json'}
@@ -58,6 +60,14 @@ def load_spec(path, repo, errors):
                     errors.append(f'{where}: explain cites L{ln} outside range (warning)')
             nblocks += 1
     spec['_nblocks'] = nblocks
+    if spec.get('calltree'):
+        def read_lines(f):
+            if f not in cache:
+                fp = repo / f
+                cache[f] = fp.read_text(errors='replace').splitlines() if fp.is_file() else None
+            return cache[f]
+        blocks = [(b['file'], int(b['start']), int(b['end'])) for sec in spec['sections'] for b in sec['blocks']]
+        errors.extend(calltree.verify(spec['calltree'], read_lines, spec['slug'], blocks))
     if spec.get('map'):
         link_map(spec, repo, errors)
     return spec
@@ -167,13 +177,16 @@ def main():
     specs.sort(key=lambda s: order.index(s['slug']) if s['slug'] in order else 99)
     siblings = [{'slug': s['slug'], 'title': s['title']} for s in specs]
     for spec in specs:
+        if spec.get('calltree'):
+            spec['calltree_html'] = calltree.render(spec['calltree'], a.github.rstrip('/'), a.commit)
         data = dict(spec, commit=a.commit, github=a.github.rstrip('/'), parent=a.parent,
                     parent_title=a.parent_title, siblings=siblings)
         payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
         page = (TEMPLATE.replace('%%TITLE%%', html.escape(spec['title']))
                         .replace('%%DATA%%', payload))
         (out / f"{spec['slug']}.html").write_text(page)
-        print(f"wrote {out / (spec['slug'] + '.html')}  ({spec['_nblocks']} blocks)")
+        nfr = len(spec['calltree']['frames']) if spec.get('calltree') else 0
+        print(f"wrote {out / (spec['slug'] + '.html')}  ({spec['_nblocks']} blocks, {nfr} call-tree frames)")
 
 
 if __name__ == '__main__':
