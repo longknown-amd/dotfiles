@@ -24,13 +24,30 @@ export NEEDRESTART_MODE=a
 
 # sudo defaults to env_reset, which drops the variables above. Wrap apt-get
 # so we explicitly propagate them across the sudo boundary on every call.
-apt_install() {
+#
+# On a fresh server the package lists are often empty or stale, and every
+# install fails with "Unable to locate package". So if an install fails, refresh
+# the lists ONCE (`apt-get update` only re-reads the indexes; it never upgrades
+# anything) and retry. A box whose cache is fine never triggers the update.
+APT_LISTS_REFRESHED=0
+apt_get() {
     sudo \
         DEBIAN_FRONTEND=noninteractive \
         NEEDRESTART_SUSPEND=1 \
         NEEDRESTART_MODE=a \
-        apt-get install -y "$@"
+        apt-get "$@"
 }
+apt_install() {
+    apt_get install -y "$@" && return 0
+    (( APT_LISTS_REFRESHED )) && return 1
+    APT_LISTS_REFRESHED=1
+    printf '\033[1;33m!! \033[0m %s\n' "apt-get install $* failed; refreshing package lists once and retrying" >&2
+    apt_get update && apt_get install -y "$@"
+}
+
+# PATH as the caller had it, before ensure_path_local_bin() prepends
+# ~/.local/bin; the yazi shadow check in 5d needs the user's real lookup order.
+ORIG_PATH="$PATH"
 
 REPO_URL="git@github.com:longknown-amd/dotfiles.git"
 REPO_URL_HTTPS="https://github.com/longknown-amd/dotfiles.git"
@@ -82,10 +99,8 @@ fi
 # (neovim is handled separately below — apt's version is too old.)
 if (( ${#need_pkgs[@]} )); then
     log "Installing: ${need_pkgs[*]}"
-    # Intentionally NOT running `apt-get update` here — refreshing the
-    # system-wide apt cache could surface unrelated upgrades on the host.
-    # If installs fail because the cache is stale, run `sudo apt-get update`
-    # manually and re-run this script.
+    # No up-front `apt-get update`: apt_install refreshes the package lists
+    # only if an install actually fails (empty/stale cache on a fresh box).
     apt_install "${need_pkgs[@]}"
 fi
 
@@ -213,6 +228,14 @@ fi
 # pyright). Pull the official Linux tarball from nodejs.org per-user.
 NODE_MIN="18.0.0"
 NODE_PREFIX="$HOME/.local/share/node"
+# The official Node binary links libatomic.so.1, which minimal Ubuntu images
+# (containers, cloud bases) lack: node then dies with "libatomic.so.1: cannot
+# open shared object file", and under `set -e` the version probe below kills
+# the whole script. Install it before probing.
+if ! ldconfig -p 2>/dev/null | grep -q 'libatomic\.so\.1'; then
+    log "Installing libatomic1 (needed by the Node.js binary)"
+    apt_install libatomic1
+fi
 node_cur=""
 if command -v node >/dev/null; then
     node_cur=$(node --version | sed 's/^v//')
@@ -293,10 +316,30 @@ YAZI_PREFIX="$HOME/.local/share/yazi"
 #   2. </dev/null + 2>/dev/null catches anything that does try stdin/stderr.
 # Stdout is preserved so command substitution can still capture the version.
 yazi_version() {
-    setsid -w "$1" --version </dev/null 2>/dev/null | head -1
+    # Releases >= 26.x print a multi-line block whose first line is just
+    # "Yazi" ("    Version: 26.9.1 (hash date)" follows); older ones print
+    # "yazi 25.5.31 (hash date)" on one line. Pick the first line that
+    # carries a version number so both formats work.
+    setsid -w "$1" --version </dev/null 2>/dev/null | grep -m1 -E '[0-9]+\.[0-9]+\.[0-9]+' || true
 }
 
-if ! command -v yazi >/dev/null; then
+# yazi_semver <binary> — just the "26.9.1" part of the version output.
+yazi_semver() { yazi_version "$1" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true; }
+
+# Pinned, not "latest": the tracked ~/.config/yazi is written against this
+# release's syntax, and upstream main periodically drops config keys (a floating
+# "latest" could silently break a fresh bootstrap). Bump deliberately together
+# with the config; override for a one-off with YAZI_VERSION=v26.x.y.
+YAZI_VERSION="${YAZI_VERSION:-v26.9.1}"
+
+yz_cur=""
+if command -v yazi >/dev/null; then
+    # "    Version: 26.9.1 (8dd895c 2026-09-01)" -> "26.9.1"
+    yz_cur=$(yazi_semver "$(command -v yazi)")
+fi
+# Install when yazi is missing, unparseable, or OLDER than the pin. A newer
+# one is left alone (never downgrade).
+if [[ -z "$yz_cur" ]] || ! version_ge "$yz_cur" "${YAZI_VERSION#v}"; then
     case "$(uname -m)" in
         x86_64)  yz_asset="yazi-x86_64-unknown-linux-musl.zip" ;;
         aarch64) yz_asset="yazi-aarch64-unknown-linux-musl.zip" ;;
@@ -307,14 +350,14 @@ if ! command -v yazi >/dev/null; then
     # are in the top-level prereq block.)
     apt_install \
         ffmpeg p7zip-full jq poppler-utils fd-find ripgrep zoxide imagemagick
-    log "Installing latest yazi from upstream prebuilt ($yz_asset)"
-    yz_url="https://github.com/sxyazi/yazi/releases/latest/download/$yz_asset"
+    log "Installing yazi $YAZI_VERSION from upstream prebuilt ($yz_asset; current: ${yz_cur:-none})"
+    yz_url="https://github.com/sxyazi/yazi/releases/download/$YAZI_VERSION/$yz_asset"
     yz_tmp=$(mktemp -d)
     curl -fsSL "$yz_url" -o "$yz_tmp/yazi.zip"
     unzip -q "$yz_tmp/yazi.zip" -d "$yz_tmp"
     yz_extracted=$(find "$yz_tmp" -maxdepth 1 -mindepth 1 -type d -name 'yazi-*' | head -1)
     [[ -d "$yz_extracted" ]] || die "Could not find extracted yazi dir under $yz_tmp"
-    mkdir -p "$YAZI_PREFIX"
+    mkdir -p "$YAZI_PREFIX" "$HOME/.local/bin"
     yz_dest="$YAZI_PREFIX/$(basename "$yz_extracted")"
     rm -rf "$yz_dest"
     mv "$yz_extracted" "$yz_dest"
@@ -324,10 +367,21 @@ if ! command -v yazi >/dev/null; then
             ln -sfn "$YAZI_PREFIX/current/$b" "$HOME/.local/bin/$b"
     done
     rm -rf "$yz_tmp"
-    log "Installed $(yazi_version "$HOME/.local/bin/yazi") → ~/.local/bin/yazi"
+    hash -r  # forget any cached path of the old yazi/ya
+    log "Installed yazi $(yazi_semver "$HOME/.local/bin/yazi") → ~/.local/bin/yazi"
 else
-    log "yazi already installed: $(yazi_version yazi)"
+    log "yazi $yz_cur is recent enough (>= ${YAZI_VERSION#v})"
 fi
+
+# A different yazi/ya earlier in PATH (e.g. an old `cargo install`ed one in
+# ~/.cargo/bin) would shadow the one we just installed in ~/.local/bin. Look
+# up with ORIG_PATH, since this script itself prepends ~/.local/bin.
+for b in yazi ya; do
+    b_first=$(PATH="$ORIG_PATH" command -v "$b" 2>/dev/null || true)
+    if [[ -x "$HOME/.local/bin/$b" && -n "$b_first" && "$b_first" != "$HOME/.local/bin/$b" ]]; then
+        warn "$b_first shadows ~/.local/bin/$b in PATH — remove it (e.g. cargo uninstall) or put ~/.local/bin first"
+    fi
+done
 
 # 5e. tree-sitter CLI --------------------------------------------------------
 # Required by nvim-treesitter `main` branch (>= 0.26.1) — the rewrite
