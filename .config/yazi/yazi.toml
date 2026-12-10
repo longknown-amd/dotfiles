@@ -14,7 +14,6 @@ show_hidden    = true
 show_symlink   = true
 scrolloff      = 5
 mouse_events   = [ "click", "scroll" ]
-title_format   = "Yazi: {cwd}"
 
 [preview]
 wrap            = "no"
@@ -80,8 +79,12 @@ rules = [
 ]
 
 [tasks]
-micro_workers    = 10
-macro_workers    = 10
+# micro_workers/macro_workers (both 10) were split into these in 26.5.6; keep 10 each.
+file_workers     = 10
+plugin_workers   = 10
+fetch_workers    = 10
+preload_workers  = 10
+process_workers  = 10
 bizarre_retry    = 3
 image_alloc      = 536870912  # 512MB
 image_bound      = [ 0, 0 ]
@@ -89,8 +92,8 @@ suppress_preload = false
 
 [plugin]
 prepend_fetchers = [
-	{ id = "mime", group = "mime", url = "local://*",  run = "mime-ext.local",  prio = "high" },
-	{ id = "mime", group = "mime", url = "remote://*", run = "mime-ext.remote", prio = "high" },
+	{ group = "mime", url = "local://*",  run = "mime-ext.local",  prio = "high" },
+	{ group = "mime", url = "remote://*", run = "mime-ext.remote", prio = "high" },
 ]
 spotters = [
 	{ url = "*/", run = "folder" },

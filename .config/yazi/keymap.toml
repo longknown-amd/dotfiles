@@ -95,7 +95,7 @@ keymap = [
 
 	# Copy
 	{ on = [ "c", "c" ], run = "copy path",             desc = "Copy the file path" },
-	{ on = [ "c", "d" ], run = "copy dirname",          desc = "Copy the directory path" },
+	{ on = [ "c", "d" ], run = "copy dirpath",          desc = "Copy the directory path" },
 	{ on = [ "c", "f" ], run = "copy filename",         desc = "Copy the filename" },
 	{ on = [ "c", "n" ], run = "copy name_without_ext", desc = "Copy the filename without extension" },
 
@@ -250,11 +250,11 @@ keymap = [
 
 	# Word-wise movement
 	{ on = "b",     run = "backward",                    desc = "Move back to the start of the current or previous word" },
-	{ on = "B",     run = "backward --far",              desc = "Move back to the start of the current or previous WORD" },
+	{ on = "B",     run = "backward wide",                 desc = "Move back to the start of the current or previous WORD" },
 	{ on = "w",     run = "forward",                     desc = "Move forward to the start of the next word" },
-	{ on = "W",     run = "forward --far",               desc = "Move forward to the start of the next WORD" },
+	{ on = "W",     run = "forward wide",                  desc = "Move forward to the start of the next WORD" },
 	{ on = "e",     run = "forward --end-of-word",       desc = "Move forward to the end of the current or next word" },
-	{ on = "E",     run = "forward --far --end-of-word", desc = "Move forward to the end of the current or next WORD" },
+	{ on = "E",     run = "forward wide --end-of-word",    desc = "Move forward to the end of the current or next WORD" },
 	{ on = "<A-b>", run = "backward",                    desc = "Move back to the start of the current or previous word" },
 	{ on = "<A-f>", run = "forward --end-of-word",       desc = "Move forward to the end of the current or next word" },
 
@@ -345,9 +345,10 @@ keymap = [
 [help]
 
 keymap = [
-	{ on = "<Esc>", run = "escape", desc = "Clear the filter, or hide the help" },
-	{ on = "<C-[>", run = "escape", desc = "Clear the filter, or hide the help" },
-	{ on = "<C-c>", run = "close",  desc = "Hide the help" },
+	{ on = "<Esc>", run = "escape", desc = "Enter normal mode, or hide help menu" },
+	{ on = "<C-[>", run = "escape", desc = "Enter normal mode, or hide help menu" },
+	{ on = "<C-c>", run = "close",  desc = "Close help menu" },
+	{ on = "<Enter>", run = "close --submit", desc = "Close help menu and run selected action(s)" },
 
 	# Navigation
 	{ on = "k", run = "arrow -1", desc = "Move cursor up" },
@@ -356,6 +357,6 @@ keymap = [
 	{ on = "<Up>",   run = "arrow -1", desc = "Move cursor up" },
 	{ on = "<Down>", run = "arrow 1",  desc = "Move cursor down" },
 
-	# Filtering
-	{ on = "f", run = "filter", desc = "Apply a filter for the help items" },
+	{ on = "<C-p>", run = "arrow -1", desc = "Previous line" },
+	{ on = "<C-n>", run = "arrow 1",  desc = "Next line" },
 ]

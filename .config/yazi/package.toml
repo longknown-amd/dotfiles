@@ -1,12 +1,12 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:mime-ext"
-rev = "de33976"
-hash = "7b7dc677b58371da6fc63e4fcd134651"
+rev = "bebf713"
+hash = "606a2b2f306ad947de3fc805ad9ecee3"
 
 [[plugin.deps]]
 use = "AnirudhG07/rich-preview"
-rev = "573b275"
-hash = "c3e2871c9ef244fd181f203791f9b0d2"
+rev = "02597c4"
+hash = "33982a6e2d6df07619a2a0fc163a0950"
 
 [flavor]
 deps = []
