@@ -57,6 +57,11 @@
   tr.del td { background:var(--del); } tr.del td.ln { background:#ffd7d5; }
   tr.add .wd { background:var(--add-strong); border-radius:2px; } tr.del .wd { background:var(--del-strong); border-radius:2px; }
   tr.key td.code { box-shadow:inset 3px 0 0 #d4a72c; }
+  .lref { color:var(--accent); cursor:pointer; border-bottom:1px dotted var(--accent); white-space:nowrap; }
+  .lref:hover, .lref.on { background:rgba(212,167,44,.18); border-radius:3px; }
+  tr.lhl td { background:#ffe58a !important; } tr.lhl td.code { box-shadow:inset 3px 0 0 #bf8700; }
+  tr.lflash td { animation:lflash 1.6s ease-out; }
+  @keyframes lflash { 0%, 40% { background:#ffd33d; } 100% { } }
   tr.fold td { background:#f6f8fa; color:var(--accent); cursor:pointer; text-align:center; font-family:inherit; font-size:12px; }
   .side { padding:12px 16px; font-size:14.5px; overflow-wrap:anywhere; min-width:0; }
   .side .stick { position:sticky; top:10px; }
@@ -160,6 +165,8 @@ function diffTable(e) {
     const [tag, o, n, text] = r;
     const tr = el('tr', { class: tag === '+' ? 'add' : tag === '-' ? 'del' : 'ctx' });
     if (n != null && keys.has(n)) tr.classList.add('key');
+    if (o != null) tr.dataset.o = o;
+    if (n != null) tr.dataset.n = n;
     tr.innerHTML = `<td class="ln">${o ?? ''}</td><td class="ln">${n ?? ''}</td><td class="sg">${tag === ' ' ? '' : tag}</td><td class="code">${markedHtml(text, marks[idx], e.lang)}</td>`;
     return tr;
   };
@@ -171,6 +178,52 @@ function diffTable(e) {
     tbl.appendChild(f);
   }
   return tbl;
+}
+
+/* ---------- +L / −L citations in a card's text: hover highlights, click scrolls to and flashes the lines ---------- */
+// "+L120", "+L110-113", "+L110–L113", "+L388 to +L390", "−L98" / "-L98" (old side); only lines shown in this card link
+const LREF_RE = /([+−-])L(\d+)(?:\s*(?:-|–|to)\s*[+−-]?L?(\d+))?/g;
+function linkLineRefs(side, col) {
+  const rowsFor = (sign, a, z) => {
+    const attr = sign === '+' ? 'n' : 'o', out = [];
+    col.querySelectorAll(`tr[data-${attr}]`).forEach(tr => { const v = +tr.dataset[attr]; if (v >= a && v <= z) out.push(tr); });
+    return out;
+  };
+  const walker = document.createTreeWalker(side, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) if (/[+−-]L\d/.test(t.nodeValue)) texts.push(t);  // not LREF_RE: /g .test() keeps lastIndex
+  for (const t of texts) {
+    const frag = document.createDocumentFragment(), s = t.nodeValue;
+    let last = 0;
+    s.replace(LREF_RE, (m, sign, a, z, at) => {
+      const lo = +a, hi = Math.max(lo, +(z || a)), sg = sign === '+' ? '+' : '-';
+      const rows = rowsFor(sg, lo, hi);
+      frag.appendChild(document.createTextNode(s.slice(last, at)));
+      if (rows.length) {
+        const r = el('span', { class: 'lref', title: `${sg === '+' ? 'new' : 'old'}-side line${hi > lo ? 's' : ''} ${lo}${hi > lo ? '–' + hi : ''}: hover to highlight, click to show` }, esc(m));
+        const on = v => rowsFor(sg, lo, hi).forEach(tr => tr.classList.toggle('lhl', v));
+        r.addEventListener('mouseenter', () => on(true));
+        r.addEventListener('mouseleave', () => { if (!r.classList.contains('on')) on(false); });
+        r.addEventListener('click', () => {
+          const fold = col.querySelector('tr.fold');           // a folded long diff: show it all first
+          if (fold && rowsFor(sg, lo, hi).some(tr => tr.style.display === 'none')) fold.click();
+          const now = rowsFor(sg, lo, hi);
+          now[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          now.forEach(tr => { tr.classList.remove('lflash'); void tr.offsetWidth; tr.classList.add('lflash'); });
+          const pinned = r.classList.toggle('on');              // click again to unpin
+          side.querySelectorAll('.lref.on').forEach(o => { if (o !== r) { o.classList.remove('on'); o.dispatchEvent(new Event('mouseleave')); } });
+          on(pinned);
+        });
+        frag.appendChild(r);
+      } else {
+        frag.appendChild(document.createTextNode(m));
+      }
+      last = at + m.length;
+      return m;
+    });
+    frag.appendChild(document.createTextNode(s.slice(last)));
+    t.parentNode.replaceChild(frag, t);
+  }
 }
 
 /* ---------- mini-map: the call tree, pinned in the sidebar ---------- */
@@ -295,6 +348,7 @@ function hunkCard(e, idx) {
   side.appendChild(el('div', { class: 'stick' }, (e.explain || '') + (notes ? `<div class="notes">${notes}</div>` : '')));
   body.appendChild(col); body.appendChild(side);
   card.appendChild(body);
+  linkLineRefs(side, col);
   const chipEl = card.querySelector('.chip');
   if (chipEl) chipEl.addEventListener('click', () => {
     document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
